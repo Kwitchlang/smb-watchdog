@@ -1,17 +1,21 @@
 services:
   SMB-Watchdog:
-    build:
-      context: .
-    image: local/smb-watchdog:1.0
+    image: kwitchlang/smb-watchdog:1.1
     container_name: SMB-Watchdog
-    restart: unless-stopped
+    restart: always
     environment:
       SMB_HOST: "10.10.1.1"
       SMB_PORT: "445"
       CHECK_INTERVAL: "10"
       CONNECT_TIMEOUT: "2"
-      CONTAINER_LABEL: "requires.truenas"
+      CONTAINER_LABEL: "smb.watchdog"
       CONTAINER_LABEL_VALUE: "true"
+      RESTART_ERROR_LABEL: "smb.restarterror"
+      RETRY_COOLDOWN: "30"
+      PING_ENABLED: "true"
+      PING_REQUIRED: "false"
       LOG_LEVEL: "INFO"
+    cap_add:
+      - NET_RAW
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
